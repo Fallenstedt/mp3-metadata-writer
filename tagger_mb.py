@@ -76,16 +76,16 @@ def process_directory(directory, artist, album, local_cover):
         except Exception:
             pass
 
-        # Write new tags
+        # Write new tags using UTF-16 (encoding=1) and list formatting to prevent 'null' rendering
         tags = ID3()
-        tags.add(TIT2(encoding=3, text=title))
-        tags.add(TRCK(encoding=3, text=str(track_num)))
-        tags.add(TALB(encoding=3, text=official_album_title))
-        tags.add(TPE1(encoding=3, text=artist))
+        tags.add(TIT2(encoding=1, text=[title]))
+        tags.add(TRCK(encoding=1, text=[str(track_num)]))
+        tags.add(TALB(encoding=1, text=[official_album_title]))
+        tags.add(TPE1(encoding=1, text=[artist]))
 
         if cover_data:
             tags.add(APIC(
-                encoding=3,
+                encoding=0, # Latin-1 is safe for the description field in APIC
                 mime='image/jpeg',
                 type=3,
                 desc='Cover',

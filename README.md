@@ -37,3 +37,12 @@ python tagger_mb.py /path/to/directory --artist "Big L" --album "Harlem's Finest
 To use a different cover art file name, type this command:
 ```bash
 python tagger_mb.py /path/to/directory --artist "Big L" --album "Harlem's Finest" --cover "front_cover.png"
+
+
+## Rewrite Metadata Tool
+
+This tool reads the current metadata in the MP3 files. It changes the text format to Latin-1. This action prevents the "null" error on your MP3 player. The tool keeps the original cover art.
+
+```bash
+python rewrite_latin.py /path/to/directory
+```
