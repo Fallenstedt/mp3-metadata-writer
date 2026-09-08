@@ -37,7 +37,7 @@ python tagger_mb.py /path/to/directory --artist "Big L" --album "Harlem's Finest
 To use a different cover art file name, type this command:
 ```bash
 python tagger_mb.py /path/to/directory --artist "Big L" --album "Harlem's Finest" --cover "front_cover.png"
-
+```
 
 ## Rewrite Metadata Tool
 
