@@ -2,6 +2,21 @@ import os
 import argparse
 from mutagen.id3 import ID3, TIT2, TRCK, TALB, TPE1, APIC
 
+# Existing tags may contain "smart" punctuation outside Latin-1 (curly
+# quotes, en/em dashes, ellipsis). Map those down to Latin-1-safe
+# equivalents so writing with encoding=0 doesn't crash.
+_LATIN1_PUNCTUATION_MAP = {
+    '‘': "'", '’': "'",  # ' '
+    '“': '"', '”': '"',  # " "
+    '–': '-', '—': '-',  # – —
+    '…': '...',                # …
+}
+
+def to_latin1_safe(text):
+    for fancy, plain in _LATIN1_PUNCTUATION_MAP.items():
+        text = text.replace(fancy, plain)
+    return text.encode('latin-1', errors='replace').decode('latin-1')
+
 def rewrite_metadata(directory):
     for filename in sorted(os.listdir(directory)):
         if not filename.lower().endswith('.mp3'):
@@ -27,13 +42,13 @@ def rewrite_metadata(directory):
         new_tags = ID3()
 
         if title:
-            new_tags.add(TIT2(encoding=0, text=[title]))
+            new_tags.add(TIT2(encoding=0, text=[to_latin1_safe(title)]))
         if track:
-            new_tags.add(TRCK(encoding=0, text=[track]))
+            new_tags.add(TRCK(encoding=0, text=[to_latin1_safe(track)]))
         if album:
-            new_tags.add(TALB(encoding=0, text=[album]))
+            new_tags.add(TALB(encoding=0, text=[to_latin1_safe(album)]))
         if artist:
-            new_tags.add(TPE1(encoding=0, text=[artist]))
+            new_tags.add(TPE1(encoding=0, text=[to_latin1_safe(artist)]))
 
         for apic in apic_frames:
             new_tags.add(APIC(

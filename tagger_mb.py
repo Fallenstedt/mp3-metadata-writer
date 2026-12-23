@@ -7,6 +7,21 @@ from mutagen.id3 import ID3, TIT2, TRCK, TALB, TPE1, APIC
 # MusicBrainz API requires setting a unique user-agent
 musicbrainzngs.set_useragent("MP3BatchTagger", "1.0", "contact@example.com")
 
+# MusicBrainz titles commonly use "smart" punctuation outside Latin-1
+# (curly quotes, en/em dashes, ellipsis). Map those down to Latin-1-safe
+# equivalents so writing ID3 tags with encoding=0 doesn't crash.
+_LATIN1_PUNCTUATION_MAP = {
+    '‘': "'", '’': "'",  # ' '
+    '“': '"', '”': '"',  # " "
+    '–': '-', '—': '-',  # – —
+    '…': '...',                # …
+}
+
+def to_latin1_safe(text):
+    for fancy, plain in _LATIN1_PUNCTUATION_MAP.items():
+        text = text.replace(fancy, plain)
+    return text.encode('latin-1', errors='replace').decode('latin-1')
+
 def fetch_album_metadata(artist, album, track_count_hint=None):
     print(f"Searching MusicBrainz for '{album}' by '{artist}'...")
     result = musicbrainzngs.search_releases(artist=artist, release=album, limit=10)
@@ -86,6 +101,8 @@ def process_directory(directory, artist, album, local_cover, keep_titles=False):
 
     pattern = re.compile(r'^(\d+)', re.IGNORECASE)
     total_tracks = len(mp3_files)
+    official_album_title = to_latin1_safe(official_album_title)
+    artist = to_latin1_safe(artist)
 
     for filename in mp3_files:
         match = pattern.match(filename)
@@ -99,6 +116,7 @@ def process_directory(directory, artist, album, local_cover, keep_titles=False):
             continue
 
         title = derive_title_from_filename(filename, artist) if keep_titles else tracks[track_num]
+        title = to_latin1_safe(title)
         file_path = os.path.join(directory, filename)
 
         # Clear existing tags
@@ -108,12 +126,13 @@ def process_directory(directory, artist, album, local_cover, keep_titles=False):
         except Exception:
             pass
 
-        # Write new tags using UTF-16 (encoding=1) and list formatting to prevent 'null' rendering
+        # Write new tags using Latin-1 (encoding=0) so the MP3 player reads them
+        # correctly instead of rendering 'null' (it doesn't handle UTF-16 tags).
         tags = ID3()
-        tags.add(TIT2(encoding=1, text=[title]))
-        tags.add(TRCK(encoding=1, text=[f"{track_num}/{total_tracks}"]))
-        tags.add(TALB(encoding=1, text=[official_album_title]))
-        tags.add(TPE1(encoding=1, text=[artist]))
+        tags.add(TIT2(encoding=0, text=[title]))
+        tags.add(TRCK(encoding=0, text=[f"{track_num}/{total_tracks}"]))
+        tags.add(TALB(encoding=0, text=[official_album_title]))
+        tags.add(TPE1(encoding=0, text=[artist]))
 
         if cover_data:
             tags.add(APIC(
