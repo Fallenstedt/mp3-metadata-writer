@@ -38,13 +38,3 @@ To use a different cover art file name, type this command:
 ```bash
 python tagger_mb.py /path/to/directory --artist "Big L" --album "Harlem's Finest" --cover "front_cover.png"
 ```
-
-## Rewrite Metadata Tool
-
-This tool reads the current metadata in the MP3 files. It changes the text format to Latin-1. The tool keeps the original cover art.
-
-**Warning:** This tool can permanently lose characters. It replaces characters that are not in Latin-1 (for example, Japanese, Cyrillic, and some Polish letters) with "?". It also changes curly quotes and long dashes to plain ones. You do not need this tool to prevent the "null" error in the mp3_player app. The cause of that error was a defect in how the app read track numbers such as "1/13", not the text format. The app is now corrected.
-
-```bash
-python rewrite_latin.py /path/to/directory
-```
